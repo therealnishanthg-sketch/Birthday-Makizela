@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Makishaa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            background: url('hawthorn-bg.jpg') center / cover no-repeat fixed;
+            font-family: 'Dancing Script', 'Brush Script MT', cursive;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 247, 251, 0.42);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #main {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #error,
+        #clock-box {
+            display: none !important;
+        }
+
+        #wrap {
+            position: relative;
+            width: 1100px;
+            height: 680px;
+            max-width: 100vw;
+            max-height: calc(100vh - 20px);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            box-shadow: 0 24px 58px rgba(20, 40, 24, 0.24);
+            backdrop-filter: blur(1px);
+        }
+
+        #canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #text {
+            position: absolute;
+            left: 36px;
+            top: 34px;
+            width: min(620px, 86vw);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        #code {
+            display: none;
+            color: #8e2465;
+            font-family: 'Dancing Script', 'Brush Script MT', cursive;
+            font-size: clamp(20px, 2.2vw, 28px);
+            line-height: 1.45;
+            text-shadow: 0 2px 8px rgba(255,255,255,0.95), 0 4px 12px rgba(38, 20, 34, 0.22);
+        }
+
+        .say {
+            display: inline-block;
+            margin-bottom: 0.18rem;
+        }
+
+        .tree-next {
+            position: fixed;
+            left: 50%;
+            bottom: 26px;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: inline-block;
+            padding: 0.85rem 2.1rem;
+            border-radius: 999px;
+            background: linear-gradient(45deg, #ff76ad, #d36adf);
+            color: #fff;
+            text-decoration: none;
+            font-size: clamp(1.45rem, 4vw, 2rem);
+            box-shadow: 0 12px 28px rgba(211, 106, 223, 0.32);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease, transform 0.3s ease;
+        }
+
+        .tree-next.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .tree-next:hover {
+            transform: translateX(-50%) translateY(-4px) scale(1.04);
+        }
+
+        @media (max-width: 900px) {
+            #wrap {
+                transform: scale(calc((100vw - 16px) / 1100));
+                transform-origin: center center;
+                max-width: none;
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="main">
+        <div id="error">Please open this page in a modern browser.</div>
+        <audio autoplay loop id="myAudio">
+            <source src="aud.mp3" type="audio/mp3">
+        </audio>
+        <div id="wrap">
+            <div id="text">
+                <div id="code">
+                    <span class="say">I won't leave. I won't give up.</span><br>
+                    <span class="say">I'll be here every time you need me, even on the days you doubt it.</span><br>
+                    <span class="say">You can push me away, test me, question my reasons.</span><br>
+                    <span class="say">I know you're scared I'll disappear like others did. But I won't.</span><br>
+                    <span class="say">There could be a hundred reasons to walk away, and still, you are the only reason I choose to stay.</span><br>
+                    <span class="say">Every single time...</span><br>
+                </div>
+            </div>
+            <canvas id="canvas" width="1100" height="680"></canvas>
+        </div>
+    </div>
+    <a class="tree-next" href="cause.html">A hui hou</a>
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('canvas');
+        const error = document.getElementById('error');
+        const code = document.getElementById('code');
+        const nextButton = document.querySelector('.tree-next');
+        const audio = document.getElementById('myAudio');
+        const width = 1100;
+        const height = 680;
+
+        if (!canvas || !canvas.getContext) {
+            error.style.display = 'block';
+            return;
+        }
+
+        const ctx = canvas.getContext('2d');
+        const colors = ['#ff1d8e', '#ff5aa8', '#ff8ebf', '#ff6330', '#ff9c3d', '#ffd737', '#ff2a2a', '#f222cf'];
+        const branches = [
+            [548, 680, 548, 510, 545, 370, 538, 235, 34],
+            [544, 510, 490, 435, 410, 405, 330, 392, 15],
+            [548, 465, 630, 365, 745, 338, 860, 325, 14],
+            [542, 402, 456, 304, 372, 260, 302, 235, 10],
+            [548, 395, 610, 285, 704, 230, 792, 208, 10],
+            [544, 335, 542, 282, 538, 244, 532, 205, 8]
+        ];
+        const hearts = [];
+
+        function seededRandom(seed) {
+            let value = seed;
+            return function() {
+                value = (value * 9301 + 49297) % 233280;
+                return value / 233280;
+            };
+        }
+
+        const random = seededRandom(143);
+
+        function buildHearts() {
+            for (let i = 0; i < 860; i++) {
+                let x;
+                let y;
+                do {
+                    x = random() * 2.6 - 1.3;
+                    y = random() * 2.25 - 1.05;
+                } while (Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y > 0);
+
+                hearts.push({
+                    x: 702 + x * 250 + (random() - 0.5) * 18,
+                    y: 294 - y * 210 + (random() - 0.5) * 18,
+                    size: 11 + random() * 18,
+                    rotate: random() * Math.PI * 2,
+                    color: colors[Math.floor(random() * colors.length)]
+                });
+            }
+        }
+
+        function playAudio() {
+            audio.volume = 0.42;
+            audio.play().catch(function() {});
+        }
+
+        function drawHeart(x, y, size, color, rotate) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotate);
+            ctx.scale(size / 30, size / 30);
+            ctx.beginPath();
+            ctx.moveTo(0, 8);
+            ctx.bezierCurveTo(-26, -8, -18, -34, 0, -18);
+            ctx.bezierCurveTo(18, -34, 26, -8, 0, 8);
+            ctx.fillStyle = color;
+            ctx.shadowColor = 'rgba(255, 105, 180, 0.42)';
+            ctx.shadowBlur = 9;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawBranch(branch, amount) {
+            const [x1, y1, cx1, cy1, cx2, cy2, x2, y2, lineWidth] = branch;
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#ffc0cb';
+            ctx.lineWidth = lineWidth;
+            ctx.shadowColor = 'rgba(255, 135, 180, 0.35)';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+
+            const steps = Math.max(2, Math.floor(54 * amount));
+            for (let i = 1; i <= steps; i++) {
+                const t = i / 54;
+                const mt = 1 - t;
+                const x = mt * mt * mt * x1 + 3 * mt * mt * t * cx1 + 3 * mt * t * t * cx2 + t * t * t * x2;
+                const y = mt * mt * mt * y1 + 3 * mt * mt * t * cy1 + 3 * mt * t * t * cy2 + t * t * t * y2;
+                ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawScene(progress) {
+            ctx.clearRect(0, 0, width, height);
+
+            const branchProgress = Math.min(progress / 0.36, 1);
+            branches.forEach((branch, index) => {
+                const localProgress = Math.max(0, Math.min((branchProgress * branches.length - index) / 1.4, 1));
+                drawBranch(branch, localProgress);
+            });
+
+            const bloomProgress = Math.max(0, Math.min((progress - 0.25) / 0.52, 1));
+            const shownHearts = Math.floor(hearts.length * bloomProgress);
+            for (let i = 0; i < shownHearts; i++) {
+                const heart = hearts[i];
+                const pulse = 1 + Math.sin(progress * 18 + i) * 0.035;
+                drawHeart(heart.x, heart.y, heart.size * pulse, heart.color, heart.rotate);
+            }
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(14, height - 4);
+            ctx.lineTo(width - 14, height - 4);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function typeText() {
+            const original = code.innerHTML;
+            let progress = 0;
+            code.innerHTML = '';
+            code.style.display = 'block';
+
+            const timer = setInterval(function() {
+                if (original.charAt(progress) === '<') {
+                    progress = original.indexOf('>', progress) + 1;
+                } else {
+                    progress++;
+                }
+
+                code.innerHTML = original.slice(0, progress) + (progress % 2 ? '_' : '');
+                if (progress >= original.length) {
+                    clearInterval(timer);
+                    code.innerHTML = original;
+                }
+            }, 48);
+        }
+
+        buildHearts();
+        canvas.width = width;
+        canvas.height = height;
+        playAudio();
+        document.addEventListener('click', playAudio, { once: true });
+        document.addEventListener('touchstart', playAudio, { once: true });
+
+        const startedAt = performance.now();
+        function animate(now) {
+            const progress = Math.min((now - startedAt) / 5600, 1);
+            drawScene(progress);
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        }
+
+        requestAnimationFrame(animate);
+        setTimeout(typeText, 900);
+        setTimeout(function() {
+            nextButton.classList.add('show');
+        }, 7200);
+    })();
+    </script>
+</body>
+</html>

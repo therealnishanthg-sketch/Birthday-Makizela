@@ -1,0 +1,167 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Comic+Neue:wght@700&family=Quicksand:wght@500;600&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    cursor: none;
+}
+
+body {
+    min-height: 100vh;
+    background: url('hawthorn-bg.jpg') center / cover no-repeat fixed;
+    font-family: 'Quicksand', sans-serif;
+    overflow-x: hidden;
+    padding: 1.5rem;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 247, 251, 0.46);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.custom-cursor {
+    width: 30px;
+    height: 30px;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+}
+
+.custom-cursor svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 5px rgba(255, 182, 193, 0.5));
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+h1 {
+    font-family: 'Bubblegum Sans', cursive;
+    font-size: clamp(2rem, 6vw, 3rem);
+    color: #ff4fa3;
+    text-shadow: 2px 2px 8px rgba(255, 255, 255, 0.75);
+    margin-bottom: 1.2rem;
+    animation: bounce 1.4s ease infinite;
+}
+
+.reason-card {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 16px;
+    padding: 1.35rem;
+    margin: 1.1rem auto;
+    max-width: 780px;
+    box-shadow: 0 8px 22px rgba(78, 42, 68, 0.13);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    animation: cardIn 450ms ease both;
+}
+
+.reason-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(255, 105, 180, 0.22);
+}
+
+.reason-text {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: #4c3346;
+    position: relative;
+    z-index: 2;
+}
+
+.gif-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 1;
+}
+
+.gif-overlay img {
+    max-width: min(260px, 70vw);
+    max-height: 80%;
+    object-fit: contain;
+}
+
+.reason-card:hover .gif-overlay {
+    opacity: 1;
+}
+
+.shuffle-button {
+    background: linear-gradient(45deg, #ff69b4, #ff99cc);
+    border: none;
+    border-radius: 50px;
+    padding: 1rem 2rem;
+    font-size: 1.2rem;
+    color: white;
+    margin: 1.2rem 0 0.7rem;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    font-family: 'Comic Neue', cursive;
+    box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+    position: relative;
+    z-index: 3;
+}
+
+.shuffle-button:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 22px rgba(255, 105, 180, 0.35);
+}
+
+.shuffle-button.story-mode {
+    background: linear-gradient(45deg, #9b6dff, #ff6dc7);
+    transform: scale(1.08);
+}
+
+.reason-counter {
+    font-size: 0.9rem;
+    color: #b72c7d;
+    margin-top: 0.7rem;
+    opacity: 0.78;
+}
+
+.floating {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(36px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    body { padding: 1rem; }
+    .reason-card { margin: 0.9rem auto; }
+    .reason-text { font-size: 0.96rem; }
+}
